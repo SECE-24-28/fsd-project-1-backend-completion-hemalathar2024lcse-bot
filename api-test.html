@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Pawfect API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px 5px; cursor: pointer; background: #2c6e4f; color: white; border: none; border-radius: 5px; }
+        button:hover { background: #1e5a3f; }
+        pre { background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>🐾 Pawfect API Test</h1>
+    
+    <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>✅ Server Status</h3>
+        <div id="serverStatus">Checking...</div>
+    </div>
+
+    <h2>1. Test Login (Admin)</h2>
+    <button onclick="testLogin()">Login as Admin</button>
+    
+    <h2>2. Test Get Products</h2>
+    <button onclick="testProducts()">Get All Products</button>
+    
+    <h2>3. Test Signup</h2>
+    <button onclick="testSignup()">Create Test User</button>
+    
+    <h2>4. Test Cart</h2>
+    <button onclick="testCart()">Get Cart</button>
+    
+    <h2>5. Test Contact Form</h2>
+    <button onclick="testContact()">Send Contact Message</button>
+    
+    <h2>📋 Response:</h2>
+    <pre id="result">Click any button to test...</pre>
+
+    <script>
+        const API = 'http://localhost:5000/api';
+        
+        async function checkServer() {
+            try {
+                const response = await fetch('http://localhost:5000/');
+                const data = await response.json();
+                document.getElementById('serverStatus').innerHTML = '<span class="success">✅ Server is running!</span><br>Response: ' + JSON.stringify(data);
+            } catch (error) {
+                document.getElementById('serverStatus').innerHTML = '<span class="error">❌ Server is not running. Please start your backend with "npm run dev"</span>';
+            }
+        }
+        
+        async function testLogin() {
+            showLoading();
+            try {
+                const response = await fetch(${API}/users/login, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'suryasekar626@gmail.com',
+                        password: 'Surya@123'
+                    })
+                });
+                const data = await response.json();
+                displayResult('Login Response', data);
+                if (data.token) {
+                    localStorage.setItem('test_token', data.token);
+                }
+            } catch (error) {
+                displayError(error);
+            }
+        }
+        
+        async function testProducts() {
+            showLoading();
+            try {
+                const response = await fetch(${API}/products);
+                const data = await response.json();
+                displayResult('Products Response', data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+        
+        async function testSignup() {
+            showLoading();
+            try {
+                const response = await fetch(${API}/users/signup, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstname: 'Test',
+                        lastname: 'User',
+                        phone: '9876543210',
+                        email: 'test_' + Date.now() + '@example.com',
+                        password: 'test123'
+                    })
+                });
+                const data = await response.json();
+                displayResult('Signup Response', data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+        
+        async function testCart() {
+            showLoading();
+            try {
+                const token = localStorage.getItem('test_token');
+                const headers = { 'Content-Type': 'application/json' };
+                if (token) {
+                    headers['Authorization'] = Bearer ;
+                }
+                const response = await fetch(${API}/cart, { headers });
+                const data = await response.json();
+                displayResult('Cart Response', data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+        
+        async function testContact() {
+            showLoading();
+            try {
+                const response = await fetch(${API}/contact/submit, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        email: 'test@example.com',
+                        message: 'This is a test message from API test page'
+                    })
+                });
+                const data = await response.json();
+                displayResult('Contact Response', data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+        
+        function showLoading() {
+            document.getElementById('result').innerHTML = '⏳ Loading...';
+        }
+        
+        function displayResult(title, data) {
+            document.getElementById('result').innerHTML = title + ':\n' + JSON.stringify(data, null, 2);
+        }
+        
+        function displayError(error) {
+            document.getElementById('result').innerHTML = '❌ Error: ' + error.message + '\n\nMake sure your backend is running on port 5000';
+        }
+        
+        checkServer();
+    </script>
+</body>
+</html>
